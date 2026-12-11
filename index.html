@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Te Urungi Awards 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f3ee;--ink:#13231d;--mute:#5b6b64;--line:#d3dbd5;--acc:#0b6b57;--tint:#b5cdc3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Bricolage Grotesque",system-ui,sans-serif;-webkit-font-smoothing:antialiased;border-top:8px solid var(--acc)}
+.wrap{max-width:880px;margin:0 auto;padding:40px 20px 56px}
+h1{font-size:clamp(36px,8vw,68px);line-height:1;letter-spacing:-.03em;font-weight:800;margin:0 0 10px}
+.tag{color:var(--mute);margin:0 0 30px}
+nav{display:flex;gap:24px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:34px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:none;padding:10px 0;margin-bottom:-1px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+nav a.on{color:var(--ink);border-color:var(--acc)}
+a:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:3px}
+h2{font-size:19px;font-weight:600;color:var(--mute);margin:0 0 6px}
+.lead{font-size:clamp(44px,13vw,116px);line-height:.95;letter-spacing:-.045em;font-weight:800;color:var(--acc);margin:0 0 14px;overflow-wrap:anywhere}
+.note{color:var(--mute);margin:0 0 38px}
+ol{list-style:none;margin:0;padding:0}
+.r{display:grid;grid-template-columns:34px 1fr 100px;gap:14px;align-items:center;padding:15px 0;border-top:1px solid var(--line)}
+.rk{color:var(--mute);font-variant-numeric:tabular-nums}
+.nm{font-weight:600;margin-bottom:8px;overflow-wrap:anywhere}
+.trk{height:12px;border-radius:6px;background:#e1e7e2;overflow:hidden}
+.trk i{display:block;height:100%;border-radius:6px;background:var(--tint);transform-origin:left;animation:grow .7s cubic-bezier(.2,.7,.2,1) both}
+.top .trk i{background:var(--acc)}
+.top .nm{font-weight:800}
+.pc{text-align:right;font-weight:800;font-size:22px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pc small{display:block;font-size:13px;font-weight:400;color:var(--mute);letter-spacing:0}
+.hr{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:22px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.hr b{font-size:clamp(21px,4.5vw,30px);letter-spacing:-.025em;line-height:1.15}
+.hr:hover b{color:var(--acc)}
+.hr span{color:var(--mute);text-align:right;flex:none;max-width:40%}
+.msg{color:var(--mute)}
+footer{color:var(--mute);font-size:13px;margin-top:44px}
+@keyframes grow{from{transform:scaleX(0)}}
+@media(max-width:520px){.r{grid-template-columns:24px 1fr 84px;gap:10px}}
+@media(prefers-reduced-motion:reduce){.trk i{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="t">Te Urungi Awards 2026</h1>
+  <p class="tag">Live results from the voting form.</p>
+  <nav id="tabs"></nav>
+  <main id="main"><p class="msg">Loading results</p></main>
+  <footer id="status"></footer>
+</div>
+
+<script>
+/* ============ EDIT THIS PART ============ */
+const CONFIG = {
+  title: "Te Urungi Awards 2026",
+
+  // Google Sheet > File > Share > Publish to web > pick the Responses sheet > CSV > Publish > paste the link here.
+  // Leave as-is to see demo data.
+  csvUrl: "PASTE_PUBLISHED_CSV_LINK_HERE",
+
+  refreshSeconds: 60,
+  skipColumns: ["Timestamp", "Email Address"],
+
+  // Answers that match these are not counted (lowercase, punctuation removed).
+  ignore: ["idk","idek","i dont know","i dunno","dunno","no idea","not sure","unsure","na","none","nothing",""],
+
+  // If one answer holds several names ("Jake and Mia"), one is picked at random.
+  // The pick is fixed per response, so the graph does not jump around on refresh.
+  pickOneOfMultiple: true,
+
+  // Fixes typos within one letter of an alias.
+  fixSmallTypos: true,
+
+  // Joke answers are not counted. A joke is any answer that:
+  //  - contains one of these words or phrases (whole words only)
+  //  - has more than maxWords words (per name)
+  //  - has a number in it (set noDigits to false to allow numbers)
+  //  - is keyboard spam like "aaaaa" or "hahaha"
+  jokes: ["your mom","ur mom","your mum","ur mum","yo mama","joe mama","deez nuts","ligma","sugma","sus","amogus","among us",
+          "skibidi","sigma","rizz","gyatt","ohio","fanum tax","lol","lmao","lmfao","haha","bruh","nobody","no one","everyone",
+          "banana","potato","trump","elon musk","mrbeast","mr beast","santa","god","batman"],
+  maxWords: 4,
+  noDigits: true,
+
+  // what people type (lowercase)  ->  what it should count as
+  // Whakataha is the person who plays Geometry Dash.
+  aliases: {
+    "kenzie": "McKenzie",
+    "kenzy": "McKenzie",
+    "mckenzie": "McKenzie",
+    "someone who plays geometry dash": "Whakataha",
+    "geometry dash guy": "Whakataha",
+    "geometry dash player": "Whakataha",
+    "someone who plays gd": "Whakataha",
+    "gd guy": "Whakataha",
+    "whakataha": "Whakataha"
+  }
+};
+/* ========================================= */
+
+const DEMO_CSV = `Timestamp,Funniest person,Best dressed,Most likely to be famous
+1,Kenzie,idk,Jake
+2,mckenzie,Mia,Jake and Mia
+3,someone who plays geometry dash,Mia,I don't know
+4,Jake,Jake,Whakataha
+5,Kenzie,IDK,jake
+6,Mia,Mia,Kenzie / Jake
+7,Kenzy,Mia,someone who plays geometry dash
+8,ur mum,lol,Jake
+9,Jake,Mia,amogus`;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pl = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+const join = a => a.length > 1 ? a.slice(0,-1).join(", ") + " and " + a[a.length-1] : (a[0] || "");
+let cats = [], sig = "";
+
+function parseCSV(t){
+  const rows=[]; let r=[], c="", q=false;
+  for(let i=0;i<t.length;i++){
+    const ch=t[i];
+    if(q){ if(ch=='"'){ if(t[i+1]=='"'){c+='"';i++} else q=false } else c+=ch }
+    else if(ch=='"') q=true;
+    else if(ch==','){ r.push(c); c="" }
+    else if(ch=='\n'||ch=='\r'){ if(ch=='\r'&&t[i+1]=='\n') i++; r.push(c); rows.push(r); r=[]; c="" }
+    else c+=ch;
+  }
+  if(c||r.length){ r.push(c); rows.push(r) }
+  return rows;
+}
+
+const key = s => s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,"").replace(/\s+/g," ").trim();
+const title = s => s.trim().toLowerCase().replace(/(^|[\s'-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+const hash = s => { let h=2166136261; for(const ch of s){ h^=ch.charCodeAt(0); h=Math.imul(h,16777619) } return h>>>0 };
+function lev(a,b){
+  if(Math.abs(a.length-b.length)>1) return 2;
+  const d=Array.from({length:a.length+1},(_,i)=>[i]);
+  for(let j=1;j<=b.length;j++) d[0][j]=j;
+  for(let i=1;i<=a.length;i++) for(let j=1;j<=b.length;j++)
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return d[a.length][b.length];
+}
+
+const ALIAS = {}; for(const k in CONFIG.aliases) ALIAS[key(k)] = CONFIG.aliases[k];
+const IGNORE = new Set(CONFIG.ignore.map(key));
+const isIdk = k => IGNORE.has(k) || k.startsWith("idk ");
+const JOKES = CONFIG.jokes.map(j => new RegExp("(^| )" + key(j).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "( |$)"));
+const isJoke = k => JOKES.some(r => r.test(k)) || (CONFIG.noDigits && /\d/.test(k)) ||
+  k.split(" ").length > CONFIG.maxWords || /(.)\1{3,}/.test(k) || /^(ha|he)+$/.test(k);
+
+function canon(raw){
+  const k = key(raw);
+  if(ALIAS[k]) return ALIAS[k];
+  if(CONFIG.fixSmallTypos && k.length>=5){
+    for(const a in ALIAS) if(a.length>=5 && lev(k,a)<=1) return ALIAS[a];
+  }
+  return title(raw);
+}
+
+// returns the counted answer, or null if it should be skipped
+function clean(raw, seed){
+  if(!raw || !raw.trim()) return null;
+  const whole = key(raw);
+  if(ALIAS[whole]) return ALIAS[whole];
+  if(isIdk(whole)) return null;
+  let parts = CONFIG.pickOneOfMultiple ? raw.split(/\s*(?:,|;|&|\/|\+|\band\b)\s*/i) : [raw];
+  parts = parts.filter(p => p.trim() && !isIdk(key(p)) && !isJoke(key(p)));
+  if(!parts.length) return null;
+  return canon(parts[hash(seed) % parts.length]);
+}
+
+function build(text){
+  const rows = parseCSV(text).filter(r => r.some(x => x.trim()));
+  if(!rows.length) return [];
+  const skip = new Set(CONFIG.skipColumns.map(s => s.toLowerCase()));
+  const out = [];
+  rows[0].forEach((name, col) => {
+    if(!name.trim() || skip.has(name.trim().toLowerCase())) return;
+    const counts = {}; let counted = 0, skipped = 0;
+    rows.slice(1).forEach((r, i) => {
+      const a = clean(r[col] || "", name + "#" + i);
+      if(a === null){ skipped++; return }
+      counts[a] = (counts[a] || 0) + 1; counted++;
+    });
+    const list = Object.entries(counts).sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0]));
+    out.push({ name: name.trim(), slug: "q" + out.length, list, counted, skipped });
+  });
+  return out;
+}
+
+const leaders = c => c.counted ? c.list.filter(x => x[1] === c.list[0][1]).map(x => x[0]) : [];
+const pct = (v, t) => Math.round(v / t * 1000) / 10;
+
+function render(){
+  const slug = location.hash.replace(/^#\/?/, "");
+  const cur = cats.find(c => c.slug === slug);
+  $("tabs").innerHTML = '<a href="#/"' + (!cur ? ' class="on"' : '') + '>All awards</a>' +
+    cats.map(c => '<a href="#/' + c.slug + '"' + (c === cur ? ' class="on"' : '') + '>' + esc(c.name) + '</a>').join("");
+  if(!cats.length){ $("main").innerHTML = '<p class="msg">No votes yet.</p>'; return }
+  if(!cur){
+    $("main").innerHTML = cats.map(c => {
+      const L = leaders(c);
+      return '<a class="hr" href="#/' + c.slug + '"><b>' + esc(c.name) + '</b><span>' + (L.length ? 'Leading: ' + esc(join(L)) : 'No votes yet') + '</span></a>';
+    }).join("");
+    return;
+  }
+  const L = leaders(cur), top = cur.counted ? cur.list[0][1] : 0;
+  const note = !L.length ? "Nothing counted yet." :
+    (L.length > 1 ? "Tied on " + pl(top, "vote") + " each." : "Leading with " + pct(top, cur.counted) + "% of " + pl(cur.counted, "vote") + ".") +
+    (cur.skipped ? " " + pl(cur.skipped, "answer") + " left out as blank, unsure or a joke." : "");
+  $("main").innerHTML = '<h2>' + esc(cur.name) + '</h2><p class="lead">' + esc(join(L) || "No votes yet") + '</p><p class="note">' + note + '</p><ol>' +
+    cur.list.map(([n, v], i) => '<li class="r' + (v === top ? ' top' : '') + '"><span class="rk">' + (i+1) + '</span><div><div class="nm">' + esc(n) +
+      '</div><div class="trk"><i style="width:' + pct(v, cur.counted) + '%"></i></div></div><div class="pc">' + pct(v, cur.counted) + '%<small>' + pl(v, "vote") + '</small></div></li>').join("") + '</ol>';
+}
+
+async function load(){
+  const st = $("status");
+  try{
+    let text;
+    if(CONFIG.csvUrl.startsWith("PASTE_")){ text = DEMO_CSV; st.textContent = "Showing demo data. Add your sheet link to CONFIG.csvUrl." }
+    else{
+      const res = await fetch(CONFIG.csvUrl + (CONFIG.csvUrl.includes("?") ? "&" : "?") + "_=" + Date.now());
+      if(!res.ok) throw new Error("HTTP " + res.status);
+      text = await res.text();
+      st.textContent = "Last checked " + new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}) + ".";
+    }
+    const next = build(text), s = JSON.stringify(next);
+    if(s !== sig){ sig = s; cats = next; render() }
+  }catch(e){
+    st.textContent = "Could not load responses (" + e.message + "). Check the published CSV link.";
+    if(!cats.length) $("main").innerHTML = '<p class="msg">Could not load responses.</p>';
+  }
+}
+
+document.title = CONFIG.title; $("t").textContent = CONFIG.title;
+window.addEventListener("hashchange", render);
+load(); setInterval(load, CONFIG.refreshSeconds * 1000);
+</script>
+</body>
+</html>
