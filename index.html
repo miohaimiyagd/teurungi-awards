@@ -39,7 +39,8 @@ ol{list-style:none;margin:0;padding:0}
 .pn a:hover{text-decoration:underline}
 .pn a:last-child{text-align:right;margin-left:auto}
 @keyframes grow{from{transform:scaleX(0)}}
-@media(max-width:520px){.r{grid-template-columns:24px 1fr 84px;gap:10px}}
+.wide .r{grid-template-columns:34px 1fr 230px}
+@media(max-width:520px){.r{grid-template-columns:24px 1fr 84px;gap:10px}.wide .r{grid-template-columns:24px 1fr 190px}}
 @media(prefers-reduced-motion:reduce){.trk i{animation:none}}
 </style>
 </head>
@@ -138,12 +139,15 @@ Felix
 CJ
 Ruben
 Mason S
+
+Most Swearing
+Alya x310000000000000000
 `;
 /* ========================================= */
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const pl = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+const pl = (n, w) => n.toLocaleString("en") + " " + w + (n === 1 ? "" : "s");
 const join = a => a.length > 1 ? a.slice(0,-1).join(", ") + " and " + a[a.length-1] : (a[0] || "");
 const pct = (v, t) => Math.round(v / t * 1000) / 10;
 
@@ -176,9 +180,9 @@ function render(){
   document.title = cur.name + " | Te Urungi Awards 2026";
   const L = leaders(cur), top = cur.list[0][1];
   const lead = L.length > 2 ? L.length + "-way tie" : join(L);
-  const note = L.length > 1 ? "Tied on " + pl(top, "vote") + " each, out of " + cur.total + " in total." : "Leading with " + pct(top, cur.total) + "% of " + pl(cur.total, "vote") + ".";
+  const note = L.length > 1 ? "Tied on " + pl(top, "vote") + " each, out of " + cur.total.toLocaleString("en") + " in total." : "Leading with " + pct(top, cur.total) + "% of " + pl(cur.total, "vote") + ".";
   const prev = cats[i-1], next = cats[i+1];
-  $("main").innerHTML = '<a class="back" href="#/">All awards</a><h2>' + esc(cur.name) + '</h2><p class="lead">' + esc(lead) + '</p><p class="note">' + note + '</p><ol>' +
+  $("main").innerHTML = '<a class="back" href="#/">All awards</a><h2>' + esc(cur.name) + '</h2><p class="lead">' + esc(lead) + '</p><p class="note">' + note + '</p><ol' + (cur.total >= 1e12 ? ' class="wide"' : '') + '>' +
     cur.list.map(([n, v], k) => '<li class="r' + (v === top ? ' top' : '') + '"><span class="rk">' + (k+1) + '</span><div><div class="nm">' + esc(n) +
       '</div><div class="trk"><i style="width:' + pct(v, cur.total) + '%"></i></div></div><div class="pc">' + pct(v, cur.total) + '%<small>' + pl(v, "vote") + '</small></div></li>').join("") +
     '</ol><div class="pn">' + (prev ? '<a href="#/' + prev.slug + '">Previous: ' + esc(prev.name) + '</a>' : '') + (next ? '<a href="#/' + next.slug + '">Next: ' + esc(next.name) + '</a>' : '') + '</div>';
